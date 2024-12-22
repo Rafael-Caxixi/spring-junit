@@ -2,12 +2,15 @@ package com.example.projeto.campeonato.volei.controller;
 
 import com.example.projeto.campeonato.volei.dto.AtualizacaoJogadorDto;
 import com.example.projeto.campeonato.volei.dto.CadastroJogadorDto;
+import com.example.projeto.campeonato.volei.exception.EntidadeNaoEncontradaException;
 import com.example.projeto.campeonato.volei.repository.JogadorRepository;
 import com.example.projeto.campeonato.volei.repository.TimeRepository;
 import com.example.projeto.campeonato.volei.service.JogadorService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,26 +52,26 @@ public class JogadorController {
 
     @PutMapping
     @Transactional
-    public ResponseEntity<String> atualizar(@RequestBody AtualizacaoJogadorDto dto){
+    public ResponseEntity<String> atualizar(@RequestBody @Valid AtualizacaoJogadorDto dto){
         try{
         service.atualizar(dto);
             return ResponseEntity.ok("Atualização feita com sucesso");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
-
     }
 
     @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<String> deletar(@PathVariable Integer id){
+    public ResponseEntity<String> deletar(@PathVariable @NotNull Integer id){
         try{
             service.deletar(id);
             return ResponseEntity.ok("Jogador deletado");
-        } catch (Exception e) {
+        } catch (EntidadeNaoEncontradaException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erro inesperado do sistema");
         }
-
     }
 
 }

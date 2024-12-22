@@ -34,7 +34,7 @@ public class JogadorService {
 
     public void deletar(Integer idJogador) {
         if (!repository.existsById(idJogador)) {
-            throw new EntidadeNaoEncontradaException("Jogador com o ID " + idJogador + " não encontrado.");
+            throw new EntidadeNaoEncontradaException("Jogador não encontrado");
         }
         repository.deleteById(idJogador);
     }
